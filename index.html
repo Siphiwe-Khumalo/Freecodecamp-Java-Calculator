@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JavaScript Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-color: #f5f5f5;
+    }
+    #calculator {
+      display: grid;
+      grid-template-areas:
+        "display display display display"
+        "seven eight nine divide"
+        "four five six multiply"
+        "one two three subtract"
+        "zero zero decimal add"
+        "clear clear equals equals";
+      gap: 10px;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+    }
+    #display {
+      grid-area: display;
+      background-color: #222;
+      color: #0f0;
+      font-size: 2em;
+      text-align: right;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    button {
+      padding: 20px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+    }
+    button:active {
+      background-color: #0056b3;
+    }
+    #clear { background-color: #dc3545; }
+    #equals { background-color: #28a745; }
+  </style>
+</head>
+<body>
+  <div id="calculator"></div>
+
+  <!-- React, ReactDOM, FCC test -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+
+  <script>
+    function Calculator() {
+      const [display, setDisplay] = React.useState('0');
+      const [expression, setExpression] = React.useState('');
+
+      const buttons = [
+        { id: 'zero', value: '0' }, { id: 'one', value: '1' }, { id: 'two', value: '2' },
+        { id: 'three', value: '3' }, { id: 'four', value: '4' }, { id: 'five', value: '5' },
+        { id: 'six', value: '6' }, { id: 'seven', value: '7' }, { id: 'eight', value: '8' },
+        { id: 'nine', value: '9' }, { id: 'add', value: '+' }, { id: 'subtract', value: '-' },
+        { id: 'multiply', value: '*' }, { id: 'divide', value: '/' }, { id: 'decimal', value: '.' }
+      ];
+
+      function handleNumber(value) {
+        if (display === '0' && value === '0') return;
+        if (/[\+\-\*\/]$/.test(display)) setDisplay(value);
+        else setDisplay(display === '0' ? value : display + value);
+        setExpression(expression + value);
+      }
+
+      function handleOperator(value) {
+        if (/[\+\-\*\/]$/.test(expression)) {
+          setExpression(expression.replace(/[\+\-\*\/]+$/, value));
+        } else {
+          setExpression(expression + value);
+        }
+        setDisplay(value);
+      }
+
+      function handleDecimal() {
+        if (!display.includes('.')) {
+          setDisplay(display + '.');
+          setExpression(expression + '.');
+        }
+      }
+
+      function handleClear() {
+        setDisplay('0');
+        setExpression('');
+      }
+
+      function handleEquals() {
+        try {
+          let result = eval(expression);
+          result = Math.round(result * 10000) / 10000; // precision up to 4 decimals
+          setDisplay(result.toString());
+          setExpression(result.toString());
+        } catch {
+          setDisplay('Error');
+          setExpression('');
+        }
+      }
+
+      function handleClick(value) {
+        if ('0123456789'.includes(value)) handleNumber(value);
+        else if ('+-*/'.includes(value)) handleOperator(value);
+        else if (value === '.') handleDecimal();
+      }
+
+      return React.createElement('div', { id: 'calculator' },
+        React.createElement('div', { id: 'display' }, display),
+        buttons.map(b =>
+          React.createElement('button', {
+            key: b.id,
+            id: b.id,
+            onClick: () => handleClick(b.value)
+          }, b.value)
+        ),
+        React.createElement('button', { id: 'clear', onClick: handleClear }, 'C'),
+        React.createElement('button', { id: 'equals', onClick: handleEquals }, '=')
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('calculator'));
+    root.render(React.createElement(Calculator));
+  </script>
+</body>
+</html>
